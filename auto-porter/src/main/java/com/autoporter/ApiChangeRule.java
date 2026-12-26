@@ -939,6 +939,65 @@ public record ApiChangeRule(
             "Continuation",
             "26.3 Continuation moved out of AbortableIterationConsumer. Source: " + primer26_3);
 
+        // ── 26.3 → 26.4 ─────────────────────────────────────────────────────────
+        // Official sources:
+        // https://github.com/neoforged/.github/blob/main/primers/26.4/index.md
+        // https://github.com/neoforged/.github/blob/main/primers/26.4/changelog.md
+        // https://www.minecraft.net/en-us/article/minecraft-java-edition-26-4
+        // Only exact one-to-one renames and moves are automated; everything the
+        // primer marks as not one-to-one is detected by MigrationWarningScanner.
+        String primer26_4 = "https://github.com/neoforged/.github/blob/main/primers/26.4/changelog.md";
+
+        String[][] exactRenames26_4 = {
+            // Dispense behaviors became data-driven; vanilla behavior classes were renamed.
+            {"DefaultDispenseItemBehavior", "DropItemDispenseBehavior", "dispense behavior rename"},
+            {"EquipmentDispenseItemBehavior", "EquipDispenseBehavior", "dispense behavior rename"},
+            {"FlintAndSteelDispenseItemBehavior", "IgniteDispenseBehavior", "dispense behavior rename"},
+            {"ShearsDispenseItemBehavior", "ShearDispenseBehavior", "dispense behavior rename"},
+            {"SpawnEggItemBehavior", "SpawnMobDispenseBehavior", "dispense behavior rename"},
+            {"ShulkerBoxDispenseBehavior", "PlaceBlockDispenseBehavior", "dispense behavior rename"},
+            {"BoatDispenseItemBehavior", "PlaceBoatDispenseBehavior", "dispense behavior rename"},
+            {"MinecartDispenseItemBehavior", "PlaceMinecartDispenseBehavior", "dispense behavior rename"},
+            // Login protocol rework: encryption/compression are now explicitly applied.
+            {"ClientboundHelloPacket", "ClientboundKeyPacket", "login packet rename"},
+            {"ClientboundLoginCompressionPacket", "ClientboundSetupCompressionPacket", "login packet rename"},
+            // Pathfinding tag/constant renames.
+            {"PathType.TRAPDOOR", "PathType.DROP_DOWN", "path type rename"},
+            {"PathType.STICKY_HONEY", "PathType.STICKY", "path type rename"},
+            {"PathType.COCOA", "PathType.AVOID_IN_AIR", "path type rename"},
+            {"PathType.ON_TOP_OF_TRAPDOOR", "PathType.ON_TOP_OF_DROP_DOWN", "path type rename"},
+            // Misc exact renames.
+            {"SoundEvents.BUBBLE_POP", "SoundEvents.HUD_BUBBLE_POP", "sound event rename"},
+            {".spawnEgg(", ".spawns(", "Item.Properties#spawnEgg renamed to spawns"},
+            {"SharedConstants.DEBUG_LARGE_DRIPSTONE", "SharedConstants.DEBUG_LARGE_SPELEOTHEM", "debug constant rename"},
+            {"Mth.clamp(", "Math.clamp(", "Mth#clamp removed in favor of Math#clamp"},
+            {"wasEyeInWater", "isEyeInFluid", "Entity#wasEyeInWater replaced by isEyeInFluid"},
+            {"MapRenderer.render", "MapRenderer.submit", "MapRenderer#render renamed to submit"},
+            {"ForbiddenSymlinkInfo", "ForbiddenLinkInfo", "pack validation class rename"}
+        };
+        for (String[] rename : exactRenames26_4) {
+            addForward(rules, "26.3", "26.4", RuleType.TEXT_REPLACE,
+                rename[0], rename[1],
+                "26.4 " + rename[2] + ": " + rename[0] + " -> " + rename[1] + ". Source: " + primer26_4);
+        }
+
+        String[][] moves26_4 = {
+            {"net.minecraft.client.renderer.RenderPipelines", "net.minecraft.client.renderer.pipeline.RenderPipelines"},
+            {"net.minecraft.util.CryptException", "net.minecraft.util.crypto.CryptException"},
+            {"net.minecraft.server.packs.repository.DownloadCacheCleaner", "net.minecraft.client.resources.server.DownloadCacheCleaner"},
+            {"net.minecraft.server.packs.repository.DownloadQueue", "net.minecraft.client.resources.server.DownloadQueue"}
+        };
+        for (String[] move : moves26_4) {
+            addForward(rules, "26.3", "26.4", RuleType.IMPORT_CHANGE,
+                "import " + move[0] + ";",
+                "import " + move[1] + ";",
+                "26.4 class move: " + move[0] + " -> " + move[1] + ". Source: " + primer26_4);
+            addForward(rules, "26.3", "26.4", RuleType.TEXT_REPLACE,
+                move[0], move[1],
+                "26.4 fully-qualified class move: " + move[0] + " -> " + move[1] + ". Source: " + primer26_4);
+        }
+        // No 26.4 -> 26.4.1 rules: 26.4.1 is a hotfix with no API changes.
+
         addBidirectional(rules, "1.21.8", "1.21.9", RuleType.METHOD_RENAME,
             ".getEntityWorld()",
             ".getWorld()",

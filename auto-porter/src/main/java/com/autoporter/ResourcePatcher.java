@@ -13,13 +13,17 @@ public class ResourcePatcher {
     public PatchResult patch(Path modRoot, String fromVersion, String toVersion, boolean dryRun) throws IOException {
         boolean includes26_2 = includesTransition(fromVersion, toVersion, "26.1.2", "26.2");
         boolean includes26_3 = includesTransition(fromVersion, toVersion, "26.2", "26.3");
-        if (!includes26_2 && !includes26_3) {
+        boolean includes26_4 = includesTransition(fromVersion, toVersion, "26.3", "26.4");
+        if (!includes26_2 && !includes26_3 && !includes26_4) {
             return PatchResult.success("No resource rules for " + fromVersion + " -> " + toVersion, List.of());
         }
 
         List<String> changes = new ArrayList<>();
         if (includes26_2) {
-            if (includes26_3 && dryRun) {
+            if (includes26_4 && dryRun) {
+                // Dry run: preview the full chain straight to the 26.4 formats.
+                changes.addAll(updatePackMcmeta(modRoot, 84.0, 104.0, 101.1, 129.0, true));
+            } else if (includes26_3 && dryRun) {
                 changes.addAll(updatePackMcmeta(modRoot, 84.0, 97.1, 101.1, 121.0, true));
             } else {
                 changes.addAll(updatePackMcmeta(modRoot, 84.0, 88.0, 101.1, 107.1, dryRun));
@@ -27,7 +31,10 @@ public class ResourcePatcher {
             changes.addAll(renameCoreShaders26_2(modRoot, dryRun));
         }
         if (includes26_3) {
-            if (!includes26_2 || !dryRun) {
+            if (includes26_4 && !includes26_2 && dryRun) {
+                // Dry run without the 26.2 hop: preview straight to the 26.4 formats.
+                changes.addAll(updatePackMcmeta(modRoot, 88.0, 104.0, 107.1, 129.0, true));
+            } else if (!includes26_2 || !dryRun) {
                 changes.addAll(updatePackMcmeta(modRoot, 88.0, 97.1, 107.1, 121.0, dryRun));
             }
             changes.addAll(migrateConfiguredWorldgen(modRoot, "configured_feature", "feature", dryRun));
@@ -37,6 +44,12 @@ public class ResourcePatcher {
             changes.addAll(rewriteResourceIdentifiers26_3(modRoot, dryRun));
             changes.addAll(rewriteShaderIncludes26_3(modRoot, dryRun));
             changes.addAll(renameCoreShaders26_3(modRoot, dryRun));
+        }
+        if (includes26_4) {
+            if (!includes26_3 || !dryRun) {
+                changes.addAll(updatePackMcmeta(modRoot, 97.1, 104.0, 121.0, 129.0, dryRun));
+            }
+            changes.addAll(renameTagFiles26_4(modRoot, dryRun));
         }
         return PatchResult.success("Resource/data files patched", changes);
     }
@@ -210,6 +223,26 @@ public class ResourcePatcher {
         renames.put("on_swamp_explorer_maps.json", "on_swamp_hut_maps.json");
         renames.put("on_trial_chambers_maps.json", "on_burial_trial_chambers_maps.json");
         renames.put("on_woodland_explorer_maps.json", "on_woodland_mansion_maps.json");
+
+        List<String> changes = new ArrayList<>();
+        for (Path file : findJsonFiles(root)) {
+            String replacement = renames.get(file.getFileName().toString());
+            if (replacement == null || !file.toString().replace('\\', '/').contains("/tags/")) continue;
+            Path target = file.resolveSibling(replacement);
+            if (Files.exists(target)) continue;
+            changes.add(root.relativize(file) + " -> " + root.relativize(target));
+            if (!dryRun) Files.move(file, target);
+        }
+        return changes;
+    }
+
+    private List<String> renameTagFiles26_4(Path root, boolean dryRun) throws IOException {
+        // Exact one-to-one entity type tag rename from the 26.4 release notes:
+        // #freeze_immune_entity_types -> #immune_to_freezing. The #ignores_poison_and_regen
+        // tag was split, which is not deterministic, so it is left to MigrationWarningScanner.
+        Map<String, String> renames = Map.of(
+            "freeze_immune_entity_types.json", "immune_to_freezing.json"
+        );
 
         List<String> changes = new ArrayList<>();
         for (Path file : findJsonFiles(root)) {

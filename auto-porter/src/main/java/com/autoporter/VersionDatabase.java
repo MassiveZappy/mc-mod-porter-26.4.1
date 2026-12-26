@@ -3,9 +3,9 @@ package com.autoporter;
 import java.util.*;
 
 /**
- * Embedded knowledge base of all supported Minecraft versions (1.16 - 26.3).
+ * Embedded knowledge base of all supported Minecraft versions (1.16 - 26.4.1).
  *
- * <p>Values were verified on 2026-11-22 against:
+ * <p>Values were verified on 2026-11-22 (26.4/26.4.1 rows added 2026-12-25) against:
  * <ul>
  *   <li>Fabric: the official FabricMC/fabric-example-mod branch for each version (loader, Fabric API, Loom) and
  *       meta.fabricmc.net (Yarn builds)</li>
@@ -78,6 +78,8 @@ public class VersionDatabase {
         add("26.1.2", "0.20.1", "0.155.3+26.1.2",  "26.1.2.129",     null,      "20.1.18", "1.19-SNAPSHOT", null,              true, false, true);
         add("26.2",   "0.20.1", "0.161.0+26.2",    "26.2.0.95",      null,      "21.1.13", "1.19-SNAPSHOT", null,              true, false, true);
         add("26.3",   "0.20.1", "0.166.2+26.3",    "26.3.0.115",     null,      "22.0.6",  "1.19-SNAPSHOT", null,              true, false, true);
+        add("26.4",   "0.20.1", "0.169.4+26.4",    "26.4.0.34-beta", null,      "23.2.3",  "1.20-SNAPSHOT", null,              true, false, true);
+        add("26.4.1", "0.20.1", "0.170.0+26.4.1",  "26.4.1.5-beta",  null,      "23.3.6",  "1.20-SNAPSHOT", null,              true, false, true);
     }
 
     private static void add(String mc, String fl, String fa, String neo, String forge,

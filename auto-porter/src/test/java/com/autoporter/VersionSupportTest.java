@@ -40,6 +40,42 @@ class VersionSupportTest {
         assertEquals("26.3", manager.loadTemplateInfo("26.3").get("mcVersion"));
     }
 
+    @Test void recognizesAndOrders264() {
+        assertTrue(VersionDatabase.supports("26.4"));
+        List<String> versions = VersionDatabase.allVersions();
+        assertEquals(versions.indexOf("26.3") + 1, versions.indexOf("26.4"));
+        var info = VersionDatabase.get("26.4");
+        assertEquals("0.20.1", info.fabricLoaderVersion());
+        assertEquals("0.169.4+26.4", info.fabricApiVersion());
+        assertEquals("26.4.0.34-beta", info.neoforgeVersion());
+        assertEquals("23.2.3", info.architecturyVersion());
+        assertEquals("1.20-SNAPSHOT", info.loomVersion());
+    }
+
+    @Test void recognizesAndOrders2641() {
+        assertTrue(VersionDatabase.supports("26.4.1"));
+        List<String> versions = VersionDatabase.allVersions();
+        assertEquals(versions.indexOf("26.4") + 1, versions.indexOf("26.4.1"));
+        var info = VersionDatabase.get("26.4.1");
+        assertEquals("0.20.1", info.fabricLoaderVersion());
+        assertEquals("0.170.0+26.4.1", info.fabricApiVersion());
+        assertEquals("26.4.1.5-beta", info.neoforgeVersion());
+        assertEquals("23.3.6", info.architecturyVersion());
+        assertEquals("1.20-SNAPSHOT", info.loomVersion());
+    }
+
+    @Test void resolvesTemplateFor264() throws Exception {
+        TemplateManager manager = new TemplateManager(TEMPLATES);
+        assertTrue(manager.hasTemplate("26.4"));
+        assertEquals("26.4", manager.loadTemplateInfo("26.4").get("mcVersion"));
+    }
+
+    @Test void resolvesTemplateFor2641() throws Exception {
+        TemplateManager manager = new TemplateManager(TEMPLATES);
+        assertTrue(manager.hasTemplate("26.4.1"));
+        assertEquals("26.4.1", manager.loadTemplateInfo("26.4.1").get("mcVersion"));
+    }
+
     @Test void adjacentAndChainedMigrationPathsReach262() {
         List<String> versions = VersionDatabase.allVersions();
         assertEquals(List.of("26.1.2", "26.2"), path(versions, "26.1.2", "26.2"));
@@ -52,6 +88,21 @@ class VersionSupportTest {
         assertEquals(List.of("26.1.2", "26.2", "26.3"), path(versions, "26.1.2", "26.3"));
         assertEquals("1.21.11", path(versions, "1.21.11", "26.3").getFirst());
         assertEquals("26.3", path(versions, "1.21.11", "26.3").getLast());
+    }
+
+    @Test void adjacentAndChainedMigrationPathsReach264() {
+        List<String> versions = VersionDatabase.allVersions();
+        assertEquals(List.of("26.3", "26.4"), path(versions, "26.3", "26.4"));
+        assertEquals(List.of("26.2", "26.3", "26.4"), path(versions, "26.2", "26.4"));
+        assertEquals("1.21.11", path(versions, "1.21.11", "26.4").getFirst());
+        assertEquals("26.4", path(versions, "1.21.11", "26.4").getLast());
+    }
+
+    @Test void adjacentAndChainedMigrationPathsReach2641() {
+        List<String> versions = VersionDatabase.allVersions();
+        assertEquals(List.of("26.4", "26.4.1"), path(versions, "26.4", "26.4.1"));
+        assertEquals(List.of("26.3", "26.4", "26.4.1"), path(versions, "26.3", "26.4.1"));
+        assertEquals("26.4.1", path(versions, "1.21.11", "26.4.1").getLast());
     }
 
     @Test void databaseAndTemplatesAreConsistent() throws Exception {

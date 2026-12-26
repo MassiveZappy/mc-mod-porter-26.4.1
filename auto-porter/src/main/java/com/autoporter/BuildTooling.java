@@ -63,6 +63,8 @@ public final class BuildTooling {
         put("26.1.2", 25, "9.8.2", "9.2.1",  "2.0.148");
         put("26.2",   25, "9.8.2", "9.2.1",  "2.0.148");
         put("26.3",   25, "9.8.2", "9.2.1",  "2.0.148");
+        put("26.4",   25, "9.9.4", "9.2.1",  "2.0.151");
+        put("26.4.1", 25, "9.9.4", "9.2.1",  "2.0.151");
     }
 
     private static void put(String mc, int java, String fabricGradle, String neoGradle, String modDev) {

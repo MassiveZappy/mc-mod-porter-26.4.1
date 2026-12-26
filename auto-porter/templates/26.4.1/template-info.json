@@ -1,0 +1,16 @@
+{
+  "mcVersion": "26.4.1",
+  "fabricLoader": "0.20.1",
+  "fabricApi": "0.170.0+26.4.1",
+  "architectury": "23.3.6",
+  "neoforge": "26.4.1.5-beta",
+  "forge": null,
+  "hasFabric": true,
+  "hasForge": false,
+  "hasNeoForge": true,
+  "loom": "1.20-SNAPSHOT",
+  "java": 25,
+  "fabricGradle": "9.9.4",
+  "neoForgeGradle": "9.2.1",
+  "modDevGradle": "2.0.151"
+}

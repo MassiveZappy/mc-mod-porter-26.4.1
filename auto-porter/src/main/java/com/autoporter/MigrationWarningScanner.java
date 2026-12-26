@@ -15,6 +15,14 @@ public class MigrationWarningScanner {
         "https://github.com/neoforged/.github/blob/main/primers/26.3/index.md";
     private static final String FABRIC_26_3 =
         "https://fabricmc.net/2026/09/15/263.html";
+    private static final String PRIMER_26_4 =
+        "https://github.com/neoforged/.github/blob/main/primers/26.4/index.md";
+    private static final String CHANGELOG_26_4 =
+        "https://github.com/neoforged/.github/blob/main/primers/26.4/changelog.md";
+    private static final String FABRIC_26_4 =
+        "https://fabricmc.net/2026/12/08/264.html";
+    private static final String MC_26_4 =
+        "https://www.minecraft.net/en-us/article/minecraft-java-edition-26-4";
     private static final String PRIMER = PRIMER_26_2;
 
     private static final List<Probe> JAVA_PROBES_26_2 = List.of(
@@ -136,10 +144,61 @@ public class MigrationWarningScanner {
         new Probe("text_background", "26.3 shaders: text_background was removed and merged into text; update pipeline definitions manually. Source: " + PRIMER_26_3)
     );
 
+    private static final List<Probe> JAVA_PROBES_26_4 = List.of(
+        new Probe("acquireBootstrapRegistrationLookup", "26.4 bootstrap: acquireBootstrapRegistrationLookup was removed; use the BootstrapContext-based registration APIs. Source: " + CHANGELOG_26_4),
+        new Probe("AbstractTexture", "26.4 rendering: TextureManager was rewritten; AbstractTexture became TextureProvider/TextureHandle. Source: " + PRIMER_26_4),
+        new Probe("TextureManager", "26.4 rendering: TextureManager was rewritten around TextureProvider/TextureHandle; review texture loading and access. Source: " + PRIMER_26_4),
+        new Probe("SoundType", "26.4 blocks: SoundType was replaced by the datapack-registered BlockSoundSet; constants became ResourceKeys in BlockSoundSets. Source: " + CHANGELOG_26_4),
+        new Probe("DispenseItemBehavior", "26.4 dispensers: dispense behaviors are data-driven; DispenseItemBehavior became DispenseBehavior and DispenserBlock.registerBehavior was removed in favor of DataComponents.DISPENSE_BEHAVIOR. Source: " + CHANGELOG_26_4),
+        new Probe("DispenserBlock.registerBehavior", "26.4 dispensers: registerBehavior was removed; attach a minecraft:dispense_behavior component or datapack entry. Source: " + CHANGELOG_26_4),
+        new Probe("ArgumentTypeInfos", "26.4 commands: ArgumentTypeInfo-based suggestions were replaced by SerializableArgument; review command registrations. Source: " + PRIMER_26_4),
+        new Probe("ArgumentTypeInfo", "26.4 commands: arguments implement SerializableArgument now; ArgumentTypeInfo usage needs manual migration. Source: " + PRIMER_26_4),
+        new Probe("CommandBuildContext", "26.4 commands: CommandBuildContext was removed with the command rewrite; review argument parsing. Source: " + PRIMER_26_4),
+        new Probe("SharedSuggestionProvider", "26.4 commands: SharedSuggestionProvider became SuggestionContext; review suggestion providers. Source: " + PRIMER_26_4),
+        new Probe("SuggestionProviders.", "26.4 commands: suggestion provider helpers changed (e.g. SuggestionProviders.serverOnly); verify each usage. Source: " + PRIMER_26_4),
+        new Probe("RuleTestType", "26.4 worldgen: RuleTestType was replaced by MapCodec-based block states. Source: " + CHANGELOG_26_4),
+        new Probe("RenderPipelines.", "26.4 rendering: RenderPipelines constants (SOLID_BLOCK etc.) are now dynamic pipeline method calls and the class moved to client.renderer.pipeline; review pipeline usage. Source: " + PRIMER_26_4),
+        new Probe("extractRenderState", "26.4 rendering: Renderable.extractRenderState changed signature and Renderable gained Updatable; review custom renderables. Source: " + PRIMER_26_4),
+        new Probe("FluidIds", "26.4 fluids: FluidIds and Fluids.FLOWING_WATER/FLOWING_LAVA were removed; fluids are unified with level/source properties. Source: " + CHANGELOG_26_4),
+        new Probe("FLOWING_WATER", "26.4 fluids: flowing_water/flowing_lava fluid types were removed; use the unified Fluid properties. Source: " + CHANGELOG_26_4),
+        new Probe("FLOWING_LAVA", "26.4 fluids: flowing_water/flowing_lava fluid types were removed; use the unified Fluid properties. Source: " + CHANGELOG_26_4),
+        new Probe("BlockEntityRendererRegistry", "26.4 Fabric: BlockEntityRendererRegistry was removed; client registries (BuiltInClientRegistries/ClientRegistries) replace it. Source: " + FABRIC_26_4),
+        new Probe("EntityRendererRegistry", "26.4 Fabric: EntityRendererRegistry was removed; client registries (BuiltInClientRegistries/ClientRegistries) replace it. Source: " + FABRIC_26_4),
+        new Probe("ArgumentTypeRegistry", "26.4 Fabric: ArgumentTypeRegistry was removed with the command rewrite. Source: " + FABRIC_26_4),
+        new Probe("PoiHelper", "26.4 Fabric: PoiHelper was removed. Source: " + FABRIC_26_4),
+        new Probe("BlockEntityRenderers.register", "26.4 client registries: BlockEntityRenderers registration changed with the client registry rework; verify signatures. Source: " + PRIMER_26_4),
+        new Probe("EntityRenderers.register", "26.4 client registries: EntityRenderers registration changed with the client registry rework; verify signatures. Source: " + PRIMER_26_4),
+        new Probe("MenuScreens.register", "26.4 client registries: MenuScreens registration changed with the client registry rework; verify signatures. Source: " + PRIMER_26_4),
+        new Probe(".addLine(", "26.4 debug screen: DebugScreenOverlay.addLine was removed in favor of addToGroup/addFactToGroup. Source: " + CHANGELOG_26_4),
+        new Probe("Slot(", "26.4 GUI: Slot constructors take a Slot.Section and SlotWidget was introduced; review custom container screens. Source: " + PRIMER_26_4),
+        new Probe("@At(", "26.4 mixins: verify every target against the 26.4 official sources; only exact known descriptors are safe to automate. Source: " + PRIMER_26_4)
+    );
+
+    private static final List<Probe> RESOURCE_PROBES_26_4 = List.of(
+        new Probe("\"minecraft:intentionally_empty\"", "26.4 sounds: the minecraft:intentionally_empty sound event was removed. Source: " + MC_26_4),
+        new Probe("\"minecraft:item_snowball\"", "26.4 particles: the minecraft:item_snowball particle type was removed. Source: " + MC_26_4),
+        new Probe("block/cube_top", "26.4 models: the block/cube_top model was removed. Source: " + MC_26_4),
+        new Probe("screenquad", "26.4 shaders: screenquad.vsh was renamed to screentriangle.vsh. Source: " + MC_26_4),
+        new Probe("blit_depth", "26.4 shaders: core/blit_depth.fsh was removed and replaced by blit_depth_bounds.fsh in a subpass context. Source: " + MC_26_4),
+        new Probe("OIT_WAVELET_RANK", "26.4 shaders: the OIT_WAVELET_RANK define was removed and OIT_COEFF_COUNT became OIT_NUMBER_OF_DEPTH_BINS. Source: " + MC_26_4),
+        new Probe("OIT_COEFF", "26.4 shaders: OIT defines changed (OIT_COEFF_COUNT -> OIT_NUMBER_OF_DEPTH_BINS, OIT_COEFF_ATTACHMENT_COUNT -> OIT_TRANSMITTANCE_TARGET_COUNT). Source: " + MC_26_4),
+        new Probe("#freeze_immune_entity_types", "26.4 tags: #freeze_immune_entity_types was renamed to #immune_to_freezing. Source: " + MC_26_4),
+        new Probe("freeze_immune_entity_types", "26.4 tags: the entity type tag file freeze_immune_entity_types.json was renamed to immune_to_freezing.json. Source: " + MC_26_4),
+        new Probe("#ignores_poison_and_regen", "26.4 tags: #ignores_poison_and_regen was replaced by separate #immune_to_poison and #immune_to_regeneration tags; split entries manually. Source: " + MC_26_4),
+        new Probe("ignores_poison_and_regen", "26.4 tags: the ignores_poison_and_regen tag file was split into immune_to_poison and immune_to_regeneration; split entries manually. Source: " + MC_26_4),
+        new Probe("flowing_water", "26.4 fluids: the flowing_water and flowing_lava fluid types were removed. Source: " + MC_26_4),
+        new Probe("flowing_lava", "26.4 fluids: the flowing_water and flowing_lava fluid types were removed. Source: " + MC_26_4),
+        new Probe("large_dripstone", "26.4 worldgen: minecraft:large_dripstone was renamed to minecraft:large_speleothem and gained a base_block field. Source: " + MC_26_4),
+        new Probe("\"interpolated\"", "26.4 worldgen: the interpolated density function was renamed to upscale with a new per-axis format. Source: " + MC_26_4),
+        new Probe("\"cuboid\"", "26.4 worldgen: cuboid placement modifier xz_size/y_size semantics changed (now actual size, not size+1); verify values. Source: " + MC_26_4),
+        new Probe("worldgen/number_provider", "26.4 data: verify number provider usage against the 26.4 schema. Source: " + CHANGELOG_26_4)
+    );
+
     public PatchResult scan(Path modRoot, String fromVersion, String toVersion) throws IOException {
         boolean includes26_2 = includesTransition(fromVersion, toVersion, "26.1.2", "26.2");
         boolean includes26_3 = includesTransition(fromVersion, toVersion, "26.2", "26.3");
-        if (!includes26_2 && !includes26_3) {
+        boolean includes26_4 = includesTransition(fromVersion, toVersion, "26.3", "26.4");
+        if (!includes26_2 && !includes26_3 && !includes26_4) {
             return PatchResult.success("No migration warnings for " + fromVersion + " -> " + toVersion, List.of());
         }
         List<String> warnings = new ArrayList<>();
@@ -150,6 +209,10 @@ public class MigrationWarningScanner {
         if (includes26_3) {
             scanFiles(modRoot, JAVA_PROBES_26_3, warnings, "26.3", ".java", ".gradle", ".kts");
             scanFiles(modRoot, RESOURCE_PROBES_26_3, warnings, "26.3", ".json", ".mcmeta", ".vsh", ".fsh", ".glsl");
+        }
+        if (includes26_4) {
+            scanFiles(modRoot, JAVA_PROBES_26_4, warnings, "26.4", ".java", ".gradle", ".kts");
+            scanFiles(modRoot, RESOURCE_PROBES_26_4, warnings, "26.4", ".json", ".mcmeta", ".vsh", ".fsh", ".glsl");
         }
         return PatchResult.success("Migration warnings: " + warnings.size(), warnings);
     }

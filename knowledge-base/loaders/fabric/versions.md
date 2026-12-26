@@ -49,6 +49,8 @@
 | 26.1.2     | 0.20.1 | 0.155.3+26.1.2   | 1.19-SNAPSHOT | *(none — unobfuscated)* | 9.8.2 |
 | 26.2       | 0.20.1 | 0.161.0+26.2     | 1.19-SNAPSHOT | *(none — unobfuscated)* | 9.8.2 |
 | 26.3       | 0.20.1 | 0.166.2+26.3     | 1.19-SNAPSHOT | *(none — unobfuscated)* | 9.8.2 |
+| 26.4       | 0.20.1 | 0.169.4+26.4     | 1.20-SNAPSHOT | *(none — unobfuscated)* | 9.9.4 |
+| 26.4.1     | 0.20.1 | 0.170.0+26.4.1   | 1.20-SNAPSHOT | *(none — unobfuscated)* | 9.9.4 |
 
 ---
 
@@ -66,5 +68,7 @@
 - Source for published Loom 1.17 builds: https://maven.fabricmc.net/net/fabricmc/fabric-loom/
 - Source for the current 26.3 loader/API values: https://meta.fabricmc.net/v2/versions/loader/26.3 and https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/
 - Source for 26.3 migration notes: https://fabricmc.net/2026/09/15/263.html
+- Source for 26.4/26.4.1 Loom/Gradle guidance and example mod: https://github.com/FabricMC/fabric-example-mod/tree/26.4 and https://github.com/FabricMC/fabric-example-mod/tree/26.4.1 (Loom moved to `1.20-SNAPSHOT` and Gradle wrapper to `9.9.4` with 26.4)
+- Source for the 26.4 migration article: https://fabricmc.net/2026/12/08/264.html
 - Fabric API artifacts: https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/
 - Loom artifacts: https://maven.fabricmc.net/net/fabricmc/fabric-loom/
